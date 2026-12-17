@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/*
+ * Token Dentacare. Nama warna menyebut perannya, jadi komponen tidak memakai kode hex langsung.
+ * pinus = teks judul dan bidang gelap, teal = tindakan, mint = bidang besar, gusi = gigi yang ditunjuk.
+ */
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+
+  --color-pinus: #0b3b3c;
+  --color-pinus-2: #082c2e;
+  --color-pinus-3: #1d5252;
+  --color-teal: #0a746c;
+  --color-teal-2: #085e58;
+  --color-aqua: #0f9488;
+  --color-mint: #d0f0e4;
+  --color-mint-2: #a9e4d0;
+  --color-embun: #e4f3ee;
+  --color-gusi: #ff8f7a;
+  --color-gusi-2: #ffd9d0;
+  --color-mist: #f1f6f4;
+  --color-ink: #14292a;
+  --color-mute: #4f6361;
+  --color-line: #dce7e3;
+  --color-edge: #7a9894;
+  --color-head: #f1f6f4;
+  --color-off: #e6eeec;
+  --color-offtext: #56696a;
+  --color-ok: #166b3a;
+  --color-okb: #e0f5e6;
+  --color-okb-2: #cdecd6;
+  --color-info: #24507e;
+  --color-infob: #e6eefa;
+  --color-infob-2: #d5e2f5;
+  --color-warn: #8a4a08;
+  --color-warnb: #fdf0d9;
+  --color-warnb-2: #fae4bd;
+  --color-bad: #b3261e;
+  --color-bad-2: #8f1d17;
+  --color-badb: #fdebe8;
+  --color-bintang: #b87708;
+  --color-wa: #e6e0d6;
+  --color-wa-2: #dff3e4;
+
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-3xl: 36px;
+
+  --shadow-angkat: 0 18px 40px -18px rgb(11 59 60 / .28);
+
+  --ease-masuk: cubic-bezier(.16, 1, .3, 1);
+  --ease-lembar: cubic-bezier(.32, .72, 0, 1);
+  --ease-keluar: cubic-bezier(.4, 0, 1, 1);
+
+  --animate-muncul: muncul 200ms var(--ease-masuk) both;
+  --animate-jendela: jendela 320ms var(--ease-lembar) both;
+  --animate-jendela-keluar: jendela-keluar 160ms var(--ease-keluar) both;
+  --animate-lembar: lembar 320ms var(--ease-lembar) both;
+  --animate-lembar-keluar: lembar-keluar 160ms var(--ease-keluar) both;
+  --animate-latar: latar 200ms linear both;
+  --animate-latar-keluar: latar-keluar 160ms linear both;
+  --animate-maju: maju 320ms var(--ease-lembar) both;
+  --animate-mundur: mundur 320ms var(--ease-lembar) both;
+  --animate-toast: toast 260ms var(--ease-masuk) both;
+  --animate-waktu: waktu 6s linear both;
+  --animate-getar: getar 280ms ease-out both;
+  --animate-gigi: gigi 260ms var(--ease-masuk);
+  --animate-tumbuh: tumbuh 420ms var(--ease-masuk) both;
+  --animate-garis: garis 360ms ease-out both;
+  --animate-centang: garis 180ms 340ms ease-out both;
+  --animate-isi: latar 120ms 320ms linear both;
+  --animate-judul: latar 160ms 260ms linear both;
+  --animate-kode: naik 240ms 320ms var(--ease-masuk) both;
+  --animate-baru: baru 3.2s linear;
+  --animate-kerangka: latar 100ms 150ms linear both, redup 1.6s 250ms ease-in-out infinite;
+
+  @keyframes muncul { from { opacity: 0; transform: translateY(6px) } }
+  @keyframes naik { from { opacity: 0; transform: translateY(8px) } }
+  @keyframes jendela { from { opacity: 0; transform: scale(.96) } }
+  @keyframes jendela-keluar { to { opacity: 0; transform: scale(.98) } }
+  @keyframes lembar { from { transform: translateY(100%) } }
+  @keyframes lembar-keluar { to { transform: translateY(100%) } }
+  @keyframes latar { from { opacity: 0 } }
+  @keyframes latar-keluar { to { opacity: 0 } }
+  @keyframes maju { from { opacity: 0; transform: translateX(40%) } }
+  @keyframes mundur { from { opacity: 0; transform: translateX(-40%) } }
+  @keyframes toast { from { opacity: 0; transform: translateY(24px) scale(.97) } }
+  @keyframes waktu { to { transform: scaleX(0) } }
+  @keyframes getar { 25% { transform: translateX(-5px) } 55% { transform: translateX(4px) } 80% { transform: translateX(-2px) } }
+  @keyframes gigi { 40% { scale: 1.18 } }
+  @keyframes tumbuh { from { opacity: 0; scale: .4 } }
+  @keyframes garis { from { stroke-dashoffset: 1 } }
+  @keyframes baru { 0%, 80% { background-color: var(--color-mint) } }
+  @keyframes redup { 50% { filter: brightness(.96) } }
+}
+
+/* Tingkat judul. Ukurannya mengikuti lebar layar tanpa titik henti. */
+@utility judul-utama { font-size: clamp(2.15rem, 1.25rem + 3.6vw, 3.75rem); line-height: 1.04; font-weight: 750; letter-spacing: -.035em; color: var(--color-pinus) }
+@utility judul-bagian { font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.625rem); line-height: 1.1; font-weight: 720; letter-spacing: -.028em; color: var(--color-pinus) }
+@utility judul-halaman { font-size: clamp(1.75rem, 1.45rem + 1.3vw, 2.375rem); line-height: 1.12; font-weight: 720; letter-spacing: -.025em; color: var(--color-pinus) }
+@utility judul-kartu { font-size: 1.125rem; line-height: 1.3; font-weight: 700; letter-spacing: -.012em; color: var(--color-pinus) }
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; color-scheme: light }
+  body { color: var(--color-ink); background: var(--color-mist); font-variant-numeric: tabular-nums; word-spacing: .05em; -webkit-font-smoothing: antialiased }
+  /* Isi grid boleh menyempit, jadi tabel lebar digeser di dalam bingkainya sendiri. */
+  .grid > * { min-width: 0 }
+  /* Bilah atas dan bawah di ponsel tidak boleh menutupi elemen yang sedang difokus. */
+  html { scroll-padding: 88px 0 88px }
+  h1, h2, h3 { text-wrap: balance }
+  button, a, label, summary, select { touch-action: manipulation }
+  button:not(:disabled), label:has(input:not(:disabled)), select, summary { cursor: pointer }
+  :focus-visible { outline: 3px solid var(--color-aqua); outline-offset: 2px }
+  .bidang-gelap :focus-visible { outline-color: var(--color-mint-2) }
+  summary::-webkit-details-marker { display: none }
+  ::selection { background: var(--color-gusi); color: var(--color-pinus) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important }
+  /* Waktu tampil pesan tetap 6 detik karena garisnya penunjuk waktu, bukan hiasan. */
+  .animate-waktu { animation-duration: 6s !important }
+}
+
+@media print {
+  .tanpa-cetak { display: none !important }
+  body { background: #fff }
+}
+
+/* Lubang sobekan di sisi tiket janji. --lubang adalah jarak garis sobek dari atas. */
+@utility tiket {
+  mask: radial-gradient(circle 12px at 0 var(--lubang), #0000 97%, #000), radial-gradient(circle 12px at 100% var(--lubang), #0000 97%, #000);
+  mask-composite: intersect;
+}
