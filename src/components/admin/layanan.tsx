@@ -7,6 +7,7 @@ import { toast } from '@/lib/store'
 import type { Service } from '@/lib/types'
 import { senin, tambahHari } from '@/lib/waktu'
 import { rupiah, useAksi, useData, type Data } from '../data'
+import { Gulir } from '../efek'
 import { Avatar, IkonLayanan } from '../gambar'
 import { Button, Card, Chip, Input, SkeletonList } from '../ui'
 import { Judul } from './bagian'
@@ -32,7 +33,7 @@ function Baris({ data: { d, today }, s }: { data: Data; s: Service }) {
     <div className="grid items-center gap-x-5 gap-y-3 p-4 lg:grid-cols-[1fr_235px_80px_auto_auto] min-[1360px]:grid-cols-[1fr_250px_90px_150px_250px] lg:px-5">
       <span className="flex items-center gap-3"><IkonLayanan id={s.id} size={22} className="shrink-0 text-teal" /><b className="font-semibold">{s.short}</b></span>
       {edit ? <form onSubmit={simpan} className="flex items-start gap-2"><Input label={`Harga mulai ${s.short}`} hideLabel autoFocus inputMode="numeric" value={harga} error={galat} onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 9); setHarga(v ? Number(v).toLocaleString('id-ID') : ''); setGalat('') }} wrap="w-[140px]" onKeyDown={e => e.key === 'Escape' && setEdit(false)} /><Button type="submit" className="px-3" busy={busy && 'Simpan…'}>Simpan</Button></form>
-        : <span className="text-[15px]"><span className="text-mute">Mulai </span>{rupiah(s.price)}</span>}
+        : <span className="text-[15px]"><span className="text-mute">Mulai </span><Gulir>{rupiah(s.price)}</Gulir></span>}
       <span className="flex -space-x-2">{d.doctors.filter(x => x.services.includes(s.id)).map(x => <span key={x.id} title={x.name} className="rounded-full border-2 border-white"><Avatar id={x.id} size={30} className="rounded-full" /></span>)}</span>
       <span className="text-sm text-mute">{n} janji minggu ini</span>
       <span className="flex flex-wrap items-center gap-2 lg:justify-end"><Chip tone={s.visible ? 'ok' : 'netral'}>{s.visible ? 'Tampil' : 'Tersembunyi'}</Chip>

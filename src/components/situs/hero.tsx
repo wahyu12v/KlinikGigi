@@ -1,11 +1,13 @@
 'use client'
 
 import { CalendarCheck } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useState } from 'react'
 import { getNextSlot } from '@/lib/booking/slots'
 import { tglSedang } from '@/lib/waktu'
 import { dokter, useData } from '../data'
+import { Gulir, PEGAS } from '../efek'
 import { Avatar } from '../gambar'
 import { namaGigi, PetaGigi } from '../peta-gigi'
 import { ButtonLink, cx, Skeleton } from '../ui'
@@ -48,7 +50,7 @@ export function Hero() {
               {ada.map(([l, id]) => (
                 <label key={l} className={cx('relative flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-aqua', id === srvId ? 'text-white' : 'bg-white/60 text-pinus hover:bg-white')}>
                   <input type="radio" name="keluhan" value={l} checked={id === srvId} onChange={() => setPilih(l)} className="sr-only" />
-                  {id === srvId && <m.span aria-hidden layoutId="keluhan" transition={{ type: 'spring', stiffness: 480, damping: 40 }} className="absolute inset-0 rounded-full bg-pinus" />}
+                  {id === srvId && <m.span aria-hidden layoutId="keluhan" transition={PEGAS} className="absolute inset-0 rounded-full bg-pinus" />}
                   <span className="relative">{l}</span>
                 </label>
               ))}
@@ -59,11 +61,15 @@ export function Hero() {
             {!data ? <div role="status"><span className="sr-only">Mencari jadwal terdekat…</span><Skeleton className="h-[124px] w-full sm:h-[72px]" /></div>
               : doc ? (
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-4">
-                  <div key={srvId} className="flex min-w-[230px] flex-1 animate-muncul items-center gap-4">
-                    <Avatar id={doc.id} size={72} className="rounded-xl" />
+                  <div className="flex min-w-[230px] flex-1 items-center gap-4">
+                    <div className="relative size-[72px] shrink-0">
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <m.div key={doc.id} initial={{ opacity: 0, scale: .7, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} exit={{ opacity: 0, scale: .7, rotate: 8, transition: { duration: .16 } }} transition={PEGAS}><Avatar id={doc.id} size={72} className="rounded-xl" /></m.div>
+                      </AnimatePresence>
+                    </div>
                     <div className="min-w-0">
-                      <b className="text-lg font-bold leading-tight tracking-tight text-pinus">{tglSedang(n.date)}, {n.time}</b>
-                      <p className="text-[15px] leading-snug">{srv?.short}<span className="block text-mute">{doc.short}</span></p>
+                      <b className="text-lg font-bold leading-tight tracking-tight text-pinus">{tglSedang(n.date)}, <Gulir>{n.time}</Gulir></b>
+                      <p key={srvId} className="animate-muncul text-[15px] leading-snug">{srv?.short}<span className="block text-mute">{doc.short}</span></p>
                     </div>
                   </div>
                   <ButtonLink look="ajak" size="besar" icon={CalendarCheck} className="max-sm:w-full" href={`/janji-temu?layanan=${srvId}&dokter=${doc.id}&tanggal=${n.date}&jam=${n.time}${ikut ? `&gigi=${gigi[0]}` : ''}`}>Ambil Jadwal Ini</ButtonLink>

@@ -2,10 +2,12 @@
 
 import { Dialog as R } from 'radix-ui'
 import { Check, ChevronDown, CircleX, Info, LoaderCircle, TriangleAlert, X, type LucideIcon } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import Link from 'next/link'
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import type { Status } from '@/lib/types'
+import { Berbagi, Gulir, PEGAS } from './efek'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -27,7 +29,7 @@ const UKURAN = {
 type Gaya = { look?: keyof typeof GAYA; size?: keyof typeof UKURAN; icon?: LucideIcon; busy?: string | false; done?: boolean }
 
 const kelas = ({ look = 'utama', size = 'biasa' }: Gaya, c?: string) =>
-  cx('inline-flex items-center justify-center whitespace-nowrap py-1 font-semibold transition-[background-color,transform] duration-[120ms] active:scale-[.97] disabled:active:scale-100', UKURAN[size], GAYA[look], c)
+  cx('inline-flex items-center justify-center whitespace-nowrap py-1 font-semibold [transition:background-color_120ms,scale_420ms_var(--ease-pegas)] active:scale-[.96] disabled:active:scale-100', UKURAN[size], GAYA[look], c)
 
 const Isi = ({ icon: I, size, busy, done, children }: Gaya & { children?: ReactNode }) => {
   const s = size === 'kecil' ? 16 : 18
@@ -49,6 +51,28 @@ export const ButtonLink = ({ look, size, icon, className, children, ...p }: Gaya
   <Link className={kelas({ look, size }, className)} {...p}><Isi {...{ icon, size }}>{children}</Isi></Link>
 )
 
+/** Tombol kirim. Saat berhasil bentuknya menyusut menjadi lingkaran centang, yang lalu pindah ke halaman konfirmasi. */
+export function TombolKirim({ busy, done, geser, className, children, disabled, onClick }: { busy: string | false; done: string | false; geser?: string; className?: string; children: string; disabled?: boolean; onClick: () => void }) {
+  const isi = done || busy || children
+  return (
+    <div className={cx('flex h-[52px] justify-center', className)}>
+      <Berbagi nama="tanda-jadi">
+        <m.button
+          type="button" layout layoutDependency={`${done}${busy}${geser}`} transition={PEGAS} style={{ borderRadius: 26 }}
+          aria-busy={!!busy || undefined} disabled={disabled || !!busy || !!done} onClick={onClick}
+          className={cx('flex items-center justify-center overflow-hidden whitespace-nowrap text-base font-semibold transition-colors', done ? 'w-[52px] bg-ok text-white' : 'w-full', !done && (disabled && !busy ? 'bg-off text-offtext' : 'bg-pinus text-white hover:bg-pinus-3'))}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            <m.span key={isi} layout="position" layoutDependency={isi} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={PEGAS} className="flex items-center gap-2">
+              {done ? <><Check size={26} strokeWidth={2.6} aria-hidden /><span className="sr-only">{done}</span></> : <>{busy && <LoaderCircle size={18} className="animate-spin" aria-hidden />}{isi}</>}
+            </m.span>
+          </AnimatePresence>
+        </m.button>
+      </Berbagi>
+    </div>
+  )
+}
+
 // ---------- penanda ----------
 const WARNA = { ok: 'bg-okb text-ok', warn: 'bg-warnb text-warn', bad: 'bg-badb text-bad', info: 'bg-infob text-info', tenang: 'bg-embun text-pinus', netral: 'bg-off text-offtext' }
 export const Chip = ({ tone = 'ok', icon: I, children }: { tone?: keyof typeof WARNA; icon?: LucideIcon; children: ReactNode }) => (
@@ -57,7 +81,7 @@ export const Chip = ({ tone = 'ok', icon: I, children }: { tone?: keyof typeof W
 const STATUS: Record<Status, [string, keyof typeof WARNA]> = { terkonfirmasi: ['Terkonfirmasi', 'ok'], selesai: ['Selesai', 'info'], tidak_hadir: ['Tidak hadir', 'warn'], dibatalkan: ['Dibatalkan', 'bad'] }
 export const labelStatus = (s: Status) => STATUS[s][0]
 export const StatusChip = ({ status }: { status: Status }) => <Chip tone={STATUS[status][1]}>{STATUS[status][0]}</Chip>
-export const SisaChip = ({ n }: { n: number }) => (n ? <Chip tone={n > 2 ? 'ok' : 'warn'}>{n} slot tersisa</Chip> : <Chip tone="bad">Penuh</Chip>)
+export const SisaChip = ({ n }: { n: number }) => (n ? <Chip tone={n > 2 ? 'ok' : 'warn'}><span><Gulir>{n}</Gulir> slot tersisa</span></Chip> : <Chip tone="bad">Penuh</Chip>)
 
 // ---------- wadah ----------
 export const Card = ({ className = 'p-5', ...p }: ComponentProps<'div'>) => <div className={cx('rounded-xl bg-white ring-1 ring-line/70', className)} {...p} />
@@ -134,8 +158,6 @@ export function Select({ label, optional, error, hint, hideLabel, wrap, classNam
     </Field>
   )
 }
-
-const PEGAS = { type: 'spring', stiffness: 480, damping: 38 } as const
 
 /** Pilihan tunggal berbentuk tombol berjajar. Latarnya bergeser ke pilihan baru. */
 export function Segmen<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: [T, ReactNode][] }) {

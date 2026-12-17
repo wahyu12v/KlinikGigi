@@ -10,7 +10,7 @@ import { Kembali } from '../booking/bagian'
 import { dokter, layanan, useData, type Data } from '../data'
 import { PetaGigi } from '../peta-gigi'
 import { Button, ButtonLink, Card, Chip, Input, Kosong, KV, SkeletonList, StatusChip } from '../ui'
-import { Dok, Judul, Tabel } from './bagian'
+import { Baris, Dok, Judul, Tabel } from './bagian'
 
 const Inisial = ({ n }: { n: string }) => <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-mint text-[13px] font-bold text-pinus">{inisial(n)}</span>
 const berikut = (p: Pasien) => p.berikut && `${tglPendek(p.berikut.date)}, ${p.berikut.time}`
@@ -28,7 +28,7 @@ export function DaftarPasien() {
       <Judul sub={`${list.length} pasien, diurutkan menurut aktivitas terbaru`} aksi={<Input label="Cari pasien" hideLabel type="search" wrap="w-full sm:w-[280px]" placeholder="Nama atau nomor WhatsApp…" value={q} onChange={e => { setQ(e.target.value); setBanyak(PER) }} />}>Pasien</Judul>
       {list.length ? <>
         <div className="max-lg:hidden"><Tabel head={['Nama', 'WhatsApp', 'Kunjungan', 'Janji berikutnya', 'Tidak hadir', '']}>
-          {tampil.map(p => <tr key={p.id} className="hover:bg-mist"><td><span className="flex items-center gap-3"><Inisial n={p.name} /><Link href={`/admin/pasien/${p.id}`} className="font-semibold hover:text-teal hover:underline">{p.name}</Link></span></td><td className="whitespace-nowrap">{maskPhone(p.phone)}</td><td>{p.kunjungan ? `${p.kunjungan} kali` : <span className="text-mute">Belum pernah</span>}</td><td>{berikut(p) ?? <span className="text-mute">Belum ada</span>}</td><td>{p.absen ? <Chip tone="warn">{p.absen} kali</Chip> : <span className="text-mute">Tidak pernah</span>}</td><td><Link href={`/admin/pasien/${p.id}`} aria-label={`Buka ${p.name}`} className="flex size-9 items-center justify-center text-mute"><ChevronRight size={17} /></Link></td></tr>)}
+          {tampil.map(p => <Baris key={p.id} className="hover:bg-mist"><td><span className="flex items-center gap-3"><Inisial n={p.name} /><Link href={`/admin/pasien/${p.id}`} className="font-semibold hover:text-teal hover:underline">{p.name}</Link></span></td><td className="whitespace-nowrap">{maskPhone(p.phone)}</td><td>{p.kunjungan ? `${p.kunjungan} kali` : <span className="text-mute">Belum pernah</span>}</td><td>{berikut(p) ?? <span className="text-mute">Belum ada</span>}</td><td>{p.absen ? <Chip tone="warn">{p.absen} kali</Chip> : <span className="text-mute">Tidak pernah</span>}</td><td><Link href={`/admin/pasien/${p.id}`} aria-label={`Buka ${p.name}`} className="flex size-9 items-center justify-center text-mute"><ChevronRight size={17} /></Link></td></Baris>)}
         </Tabel></div>
         <Card className="divide-y divide-line overflow-hidden lg:hidden">{tampil.map(p => <Link key={p.id} href={`/admin/pasien/${p.id}`} className="flex items-center gap-3 px-3.5 py-3 hover:bg-mist"><Inisial n={p.name} /><span className="min-w-0 flex-1 text-[13px] text-mute"><b className="block truncate text-[15px] font-semibold text-ink">{p.name}</b>{berikut(p) ? `Berikutnya ${berikut(p)}` : `${p.kunjungan} kunjungan`}</span>{!!p.absen && <Chip tone="warn">{p.absen} absen</Chip>}<ChevronRight size={18} className="text-mute" aria-hidden /></Link>)}</Card>
         {list.length > banyak && <div className="mt-4 text-center"><Button look="garis" onClick={() => setBanyak(banyak + PER * 2)}>Tampilkan Lebih Banyak</Button></div>}

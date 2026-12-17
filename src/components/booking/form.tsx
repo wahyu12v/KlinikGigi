@@ -1,8 +1,10 @@
 'use client'
 
 import { CalendarDays, Check, ChevronLeft, Clock, MapPin, Stethoscope } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react'
 import { createAppointment } from '@/lib/api'
 import { BookingError, cekPasien, normalPhone, showPhone, type PasienErrors } from '@/lib/booking/rules'
 import { getNextSlot, getSlots, jamSelesai, kosong, type NextSlot } from '@/lib/booking/slots'
@@ -10,10 +12,11 @@ import { useUi } from '@/lib/store'
 import type { Clinic } from '@/lib/types'
 import { tambahHari, tglAngka, tglPanjang, tglPendek, tglSedang } from '@/lib/waktu'
 import { dokter, kabarGalat, layanan, rupiah, useData, useLayarLebar, type Data } from '../data'
+import { Gulir, PEGAS_LEMBUT } from '../efek'
 import { Avatar, IkonLayanan } from '../gambar'
 import { adaGigi, PetaGigi, ringkasGigi } from '../peta-gigi'
 import { PilihJam, PilihTanggal, tanggalDokter } from '../pilih'
-import { Alert, Button, Card, Chip, cx, Input, Modal, Opsi, Select, SisaChip, Skeleton, Textarea } from '../ui'
+import { Alert, Button, Card, Chip, cx, Input, Modal, Opsi, Select, SisaChip, Skeleton, Textarea, TombolKirim } from '../ui'
 
 type Isi = { serviceId: string; doctorId: string; date: string; time: string; patientName: string; phone: string; complaint: string; teeth: number[] }
 
@@ -72,7 +75,7 @@ function useForm({ d, now, today }: Data) {
     try {
       const a = await createAppointment({ ...f, time, source: 'situs' })
       setTahap('jadi')
-      setTimeout(() => router.push(`/janji-temu/${a.code}?baru=1`), 400)
+      setTimeout(() => router.push(`/janji-temu/${a.code}?baru=1`), 560)
     } catch (e) {
       setTahap('isi')
       if (e instanceof BookingError && e.code === 'SLOT_TERISI') {
@@ -137,7 +140,7 @@ const DataPasien = ({ form, hint }: { form: Form; hint?: string }) => (
 )
 
 // ================= desktop =================
-const Baris = ({ icon, a, b, off }: { icon: ReactNode; a: string; b: string; off?: boolean }) => (
+const Baris = ({ icon, a, b, off }: { icon: ReactNode; a: string; b: ReactNode; off?: boolean }) => (
   <div className={cx('mt-4 flex items-center gap-3 text-[15px] leading-snug', off && 'text-mute')}><span className={cx('flex size-10 shrink-0 items-center justify-center rounded-full', off ? 'bg-white/50' : 'bg-pinus text-mint-2')}>{icon}</span><div className="min-w-0"><b className="font-semibold">{a}</b><p className={off ? '' : 'text-ink'}>{b}</p></div></div>
 )
 const Nanti = ({ t, s }: { t: string; s: string }) => <div className="border-t border-line pt-5"><b className="text-[17px] font-bold text-offtext">{t}</b><p className="text-[14.5px] text-mute">{s}</p></div>
@@ -155,7 +158,7 @@ function Desktop({ form }: { form: Form }) {
         <div className="mt-6 space-y-7 rounded-2xl bg-white p-6 lg:p-8">
           {!srv ? (
             <fieldset><legend className="judul-kartu mb-3">Pilih layanan</legend>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              <div className="urut grid grid-cols-2 gap-3 lg:grid-cols-3">
                 {d.services.filter(s => s.visible).map(s => (
                   <Opsi key={s.id} name="layanan" checked={false} onSelect={() => set({ serviceId: s.id })} bulat={false} className="items-start">
                     <span><span className="flex flex-col gap-3 text-teal"><IkonLayanan id={s.id} size={26} className="shrink-0" /><b className="text-base font-bold leading-tight text-pinus">{s.short}</b></span><span className="mt-1.5 block text-[13.5px] text-mute">Mulai {rupiah(s.price)}</span></span>
@@ -169,7 +172,7 @@ function Desktop({ form }: { form: Form }) {
 
           {srv ? (
             <fieldset className="animate-muncul"><legend className="judul-kartu mb-3">Pilih dokter</legend>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              <div key={f.serviceId} className="urut grid grid-cols-2 gap-3 lg:grid-cols-3">
                 {pilihan.map(x => {
                   const n = terdekat(d, x.id, now)
                   return (
@@ -194,7 +197,7 @@ function Desktop({ form }: { form: Form }) {
             <fieldset className="animate-muncul">
               <legend className="judul-kartu mb-3 flex items-center gap-3">Waktu sesi (WIB){f.time ? <Chip icon={Check}>Slot tersedia</Chip> : <SisaChip n={free} />}</legend>
               {hilang && <Alert live title={`Jam ${hilang} baru saja terisi`} className="mb-3">Pilih jam lain. Data yang sudah Anda isi tetap tersimpan.</Alert>}
-              <PilihJam name="jam" slots={slots} value={f.time} gone={hilang} onChange={time => set({ time })} />
+              <PilihJam key={f.date} name="jam" slots={slots} value={f.time} gone={hilang} onChange={time => set({ time })} />
               {!free && <Penuh form={form} />}
             </fieldset>
           )}
@@ -219,14 +222,14 @@ function Desktop({ form }: { form: Form }) {
       <div className="rounded-2xl bg-mint p-6 lg:sticky lg:top-24 lg:mt-[62px] lg:p-7">
         <h2 className="text-xl font-bold tracking-tight text-pinus">Ringkasan</h2>
         <div aria-live="polite">
-          <Baris off={!srv} icon={<IkonLayanan id={f.serviceId || 'scaling'} size={20} />} a={srv?.name ?? 'Layanan'} b={srv ? `Mulai ${rupiah(srv.price)}` : 'Belum dipilih'} />
+          <Baris off={!srv} icon={<IkonLayanan id={f.serviceId || 'scaling'} size={20} />} a={srv?.name ?? 'Layanan'} b={srv ? <>Mulai <Gulir>{rupiah(srv.price)}</Gulir></> : 'Belum dipilih'} />
           <Baris off={!doc} icon={<Stethoscope size={20} aria-hidden />} a={doc?.name ?? 'Dokter'} b={doc?.field ?? 'Belum dipilih'} />
-          <div key={f.date + f.time} className={f.time ? 'animate-muncul' : ''}><Baris off={!f.time} icon={<CalendarDays size={20} aria-hidden />} a={f.date ? tglPanjang(f.date) : 'Waktu'} b={f.time ? `${f.time} - ${jamSelesai(f.time, d.settings)} WIB` : f.date ? 'Pilih jam' : 'Belum dipilih'} /></div>
+          <Baris off={!f.time} icon={<CalendarDays size={20} aria-hidden />} a={f.date ? tglPanjang(f.date) : 'Waktu'} b={f.time ? <><Gulir>{`${f.time} - ${jamSelesai(f.time, d.settings)}`}</Gulir> WIB</> : f.date ? 'Pilih jam' : 'Belum dipilih'} />
           {f.time && <Baris icon={<MapPin size={20} aria-hidden />} a="Cabang Utama" b={d.settings.address} />}
         </div>
         {f.time && !salah.length && <p className="mt-5 border-t border-pinus/15 pt-4 text-sm text-ink">Biaya akhir mengikuti hasil pemeriksaan. Tidak ada pembayaran di muka.</p>}
         {!!salah.length && <Alert live tone="bad" className="mt-5" title={`${salah.length} isian perlu diperbaiki`}>{salah.map(k => ({ patientName: 'Nama pasien', phone: 'Nomor WhatsApp', complaint: 'Keluhan' })[k]).join(', ')}.</Alert>}
-        <Button size="besar" className="mt-5 w-full" disabled={!f.time} busy={tahap === 'periksa' && 'Memeriksa slot…'} done={tahap === 'jadi'} onClick={kirim}>{tahap === 'jadi' ? 'Terkonfirmasi' : 'Konfirmasi Janji Temu'}</Button>
+        <TombolKirim className="mt-5" geser={f.time} disabled={!f.time} busy={tahap === 'periksa' && 'Memeriksa slot…'} done={tahap === 'jadi' && 'Terkonfirmasi'} onClick={kirim}>Konfirmasi Janji Temu</TombolKirim>
       </div>
 
       <Modal open={peta} onClose={() => setPeta(false)} title="Bagian mana yang terasa?" desc="Klik gigi yang dimaksud, atau geser untuk memilih beberapa." footer={<>{!!f.teeth.length && <Button look="garis" onClick={() => set({ teeth: [] })}>Hapus Pilihan</Button>}<Button onClick={() => setPeta(false)}>Selesai</Button></>}>
@@ -237,6 +240,11 @@ function Desktop({ form }: { form: Form }) {
 }
 
 // ================= ponsel =================
+const GESER = { masuk: (a: number) => ({ opacity: 0, x: `${a * 40}%` }), diam: { opacity: 1, x: '0%' }, keluar: (a: number) => ({ opacity: 0, x: `${a * -30}%`, transition: { duration: .18 } }) }
+/** Satu langkah form. Langkah lama keluar ke arah berlawanan. */
+function Langkah({ arah, children, ref }: { arah: number; children: ReactNode; ref?: Ref<HTMLDivElement> }) {
+  return <m.div ref={ref} custom={arah} variants={GESER} initial="masuk" animate="diam" exit="keluar" transition={PEGAS_LEMBUT} className="w-full p-4">{children}</m.div>
+}
 const H = ({ children, s, judul }: { children: ReactNode; s?: string; judul: RefObject<HTMLHeadingElement | null> }) => <><h1 ref={judul} tabIndex={-1} className="text-[28px] font-bold leading-[1.12] tracking-tight text-pinus outline-none">{children}</h1>{s ? <p className="mt-1.5 text-[15px] text-mute">{s}</p> : null}</>
 const JUDUL = ['', 'Perawatan apa yang Anda butuhkan?', 'Dengan dokter siapa?', '', 'Siapa yang akan diperiksa?', 'Bagian mana yang terasa?', 'Periksa Data']
 
@@ -272,11 +280,11 @@ function Ponsel({ form }: { form: Form }) {
     <div className="flex min-h-dvh flex-col">
       <div className="sticky top-0 z-30 bg-mist/95 backdrop-blur-md">
         <div className="flex h-14 items-center gap-1 px-2"><button type="button" onClick={mundur} aria-label="Kembali" className="rounded-full p-2.5"><ChevronLeft size={24} /></button><b className="text-[17px] font-semibold">{langkah === 6 ? 'Periksa Data' : 'Buat Janji Temu'}</b>{langkah < 6 && <span className="ml-auto pr-3 text-[13px] text-mute">{langkah} dari 5</span>}</div>
-        {langkah < 6 && <div className="px-4 pb-3" role="progressbar" aria-label="Kemajuan" aria-valuemin={1} aria-valuemax={5} aria-valuenow={langkah}><div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-1.5 origin-left rounded-full bg-teal transition-transform duration-[320ms] ease-lembar" style={{ transform: `scaleX(${langkah / 5})` }} /></div></div>}
+        {langkah < 6 && <div className="px-4 pb-3" role="progressbar" aria-label="Kemajuan" aria-valuemin={1} aria-valuemax={5} aria-valuenow={langkah}><div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-1.5 origin-left rounded-full bg-teal transition-transform duration-500 ease-pegas" style={{ transform: `scaleX(${langkah / 5})` }} /></div></div>}
       </div>
 
-      <div className="flex-1 overflow-x-clip">
-        <div key={langkah} className={cx('p-4', arah === 'maju' && 'animate-maju', arah === 'mundur' && 'animate-mundur')}>
+      <div className="relative flex-1 overflow-x-clip">
+        <AnimatePresence mode="popLayout" initial={false} custom={arah === 'mundur' ? -1 : 1}><Langkah key={langkah} arah={arah === 'mundur' ? -1 : 1}>
           {langkah === 1 && <>
             <H judul={judul}>{JUDUL[1]}</H>
             <div role="radiogroup" aria-label="Layanan" className="mt-4 space-y-2">
@@ -313,7 +321,7 @@ function Ponsel({ form }: { form: Form }) {
             <PilihTanggal key={doc.id} name="tanggal" dates={tanggal} value={f.date} onChange={date => set({ date })} per={8} cols="grid-cols-4" />
             {f.date && <div className="mt-4">
               <p className="judul-kartu mb-2 flex items-center justify-between">{tglSedang(f.date)} <SisaChip n={kosong(slots).length} /></p>
-              <PilihJam name="jam" slots={slots} value={f.time} gone={hilang} onChange={time => set({ time })} />
+              <PilihJam key={f.date} name="jam" slots={slots} value={f.time} gone={hilang} onChange={time => set({ time })} />
               {!kosong(slots).length && <Penuh form={form} />}
               <p className="mt-3 text-[13.5px] text-mute">Satu sesi {d.settings.sessionMinutes} menit, semua jam dalam WIB.</p>
             </div>}
@@ -340,11 +348,11 @@ function Ponsel({ form }: { form: Form }) {
             </div>
             <p className="mt-4 text-[13.5px] text-mute">Tidak ada pembayaran di muka. Biaya akhir mengikuti hasil pemeriksaan.</p>
           </>}
-        </div>
+        </Langkah></AnimatePresence>
       </div>
 
       <div className="sticky bottom-0 z-30 bg-white p-4 shadow-[0_-1px_0_var(--color-line)] pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <Button size="besar" className="w-full" disabled={!lanjut[1]} onClick={lanjut[2]} busy={tahap === 'periksa' && 'Memeriksa slot…'} done={tahap === 'jadi'}>{tahap === 'jadi' ? 'Terkonfirmasi' : lanjut[0]}</Button>
+        <TombolKirim disabled={!lanjut[1]} onClick={lanjut[2]} busy={tahap === 'periksa' && 'Memeriksa slot…'} done={tahap === 'jadi' && 'Terkonfirmasi'}>{lanjut[0]}</TombolKirim>
       </div>
 
       <Modal

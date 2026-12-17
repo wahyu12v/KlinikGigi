@@ -1,7 +1,6 @@
 'use client'
 
-import { CalendarDays, CalendarPlus, ClipboardList, House, Menu, Phone, X } from 'lucide-react'
-import * as m from 'motion/react-m'
+import { CalendarDays, CalendarPlus, ClipboardList, House, Menu, Phone } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Dialog as R } from 'radix-ui'
@@ -17,6 +16,13 @@ const useSetelan = () => useData()?.d.settings ?? SETTINGS
 
 const aktif = (path: string, href: string) => (href === '/' ? path === '/' : path.startsWith(href) || (href === '/jadwal' && path.startsWith('/janji')))
 
+/** Garis menu yang berubah bentuk menjadi tanda silang. Letaknya sama dengan tombol yang membukanya. */
+const Silang = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className="[&_path]:origin-center [&_path]:[transform-box:fill-box]">
+    <path d="M4 5H20" className="animate-silang-a" /><path d="M4 12H20" className="animate-silang-c" /><path d="M4 19H20" className="animate-silang-b" />
+  </svg>
+)
+
 function MenuPonsel() {
   const [buka, setBuka] = useState(false)
   const tutup = () => setBuka(false)
@@ -25,10 +31,10 @@ function MenuPonsel() {
     <R.Root open={buka} onOpenChange={setBuka}>
       <R.Trigger className="rounded-full bg-white p-2.5 text-pinus lg:hidden" aria-label="Buka menu"><Menu size={24} aria-hidden /></R.Trigger>
       <R.Portal>
-        <R.Content aria-describedby={undefined} className="bidang-gelap fixed inset-0 z-50 flex animate-latar flex-col overflow-y-auto overscroll-contain bg-pinus text-white outline-none">
+        <R.Content aria-describedby={undefined} className="bidang-gelap fixed inset-0 z-50 flex animate-latar flex-col overflow-y-auto overscroll-contain bg-pinus text-white outline-none data-[state=closed]:animate-latar-keluar">
           <R.Title className="sr-only">Menu</R.Title>
-          <div className="flex h-16 shrink-0 items-center justify-between px-5"><Logo light /><R.Close className="-mr-1 rounded-full bg-pinus-3 p-2.5" aria-label="Tutup menu"><X size={24} aria-hidden /></R.Close></div>
-          <nav className="flex-1 px-5 pt-2">
+          <div className="flex h-16 shrink-0 items-center justify-between px-5"><Logo light /><R.Close className="-mr-1 rounded-full bg-pinus-3 p-2.5" aria-label="Tutup menu"><Silang /></R.Close></div>
+          <nav className="urut flex-1 px-5 pt-2">
             {[...MENU.slice(0, 4), ['/janji-saya', 'Janji Saya'], MENU[4]].map(([h, l]) => <Link key={h} href={h} onClick={tutup} className="block py-3 text-[28px] font-bold tracking-tight">{l}</Link>)}
           </nav>
           <div className="p-5 pb-9">
@@ -49,20 +55,20 @@ export function Kerangka({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#isi" className="sr-only z-50 rounded-md bg-pinus px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Lewati ke isi</a>
-      <header className={cx('tanpa-cetak sticky top-0 z-40 bg-mist/90 backdrop-blur-md', form && 'max-md:hidden')}>
+      <header className={cx('tanpa-cetak sticky top-0 z-40 [view-transition-name:bilah] bg-mist/90 backdrop-blur-md', form && 'max-md:hidden')}>
         <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[76px]">
           <Link href="/" aria-label="Dentacare, beranda" className="rounded-lg"><Logo /></Link>
-          <m.nav layoutRoot aria-label="Utama" className="hidden rounded-full bg-white p-1 text-[15px] lg:flex">
+          <nav aria-label="Utama" className="menu-luncur hidden rounded-full bg-white p-1 text-[15px] lg:flex">
+            <span aria-hidden className="luncur rounded-full bg-mint" />
             {MENU.map(([h, l]) => {
               const on = aktif(path, h)
               return (
                 <Link key={h} href={h} aria-current={on ? 'page' : undefined} className={cx('relative flex min-h-10 items-center rounded-full px-4 transition-colors', on ? 'font-semibold text-pinus' : 'text-mute hover:text-pinus')}>
-                  {on && <m.span aria-hidden layoutId="menu-utama" transition={{ type: 'spring', stiffness: 420, damping: 38 }} className="absolute inset-0 rounded-full bg-mint" />}
                   <span className="relative">{l}</span>
                 </Link>
               )
             })}
-          </m.nav>
+          </nav>
           <div className="flex items-center gap-2"><ButtonLink href="/janji-temu" look="ajak" className="max-sm:hidden">Buat Janji Temu</ButtonLink><MenuPonsel /></div>
         </div>
       </header>

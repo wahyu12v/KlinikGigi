@@ -48,7 +48,7 @@ function Form({ data: { d, now, today }, a }: { data: Data; a: Appointment }) {
         </fieldset>
         {date && <fieldset className="animate-muncul"><legend className="judul-kartu mb-3 flex items-center gap-3">Waktu sesi (WIB) <SisaChip n={kosong(slots).length} /></legend>
           {gone && <Alert live title={`Jam ${gone} baru saja terisi`} className="mb-3">Pilih jam lain. Jadwal lama Anda masih aman.</Alert>}
-          <PilihJam name="jam" slots={slots} value={time} gone={gone} onChange={t => { setTime(t); setGone('') }} />
+          <PilihJam key={date} name="jam" slots={slots} value={time} gone={gone} onChange={t => { setTime(t); setGone('') }} />
         </fieldset>}
         <Input label="Alasan perubahan" optional value={reason} onChange={e => setReason(e.target.value)} maxLength={120} />
       </Card>

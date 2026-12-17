@@ -8,6 +8,7 @@ import type { Doctor } from '@/lib/types'
 import { tglSedang } from '@/lib/waktu'
 import { rupiah, useData, type Data } from '../data'
 import { Avatar, IkonLayanan, warnaDokter } from '../gambar'
+import { Berbagi } from '../efek'
 import { PetaGigi } from '../peta-gigi'
 import { ButtonLink, cx, SisaChip, Skeleton } from '../ui'
 
@@ -55,10 +56,10 @@ export function KartuDokter({ doc, data, from, jam }: { doc: Doctor; data: Data 
   const n = data && getNextSlot(data.d, [doc], data.now, from)
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl bg-white">
-      <div className="relative flex h-[188px] items-end justify-center overflow-hidden" style={{ backgroundColor: warnaDokter(doc.id) }}>
+      <Berbagi nama={`dokter-${doc.id}`}><div className="relative flex h-[188px] items-end justify-center overflow-hidden" style={{ backgroundColor: warnaDokter(doc.id) }}>
         <Avatar id={doc.id} size={196} polos className="-mb-2 rounded-none" />
         <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-[13px] font-semibold text-pinus">{doc.field}</span>
-      </div>
+      </div></Berbagi>
       <div className="flex flex-1 flex-col p-5">
         <H className="text-lg font-bold leading-snug tracking-tight text-pinus"><Link href={`/dokter/${doc.id}`} className="hover:text-teal hover:underline">{doc.name}</Link></H>
         <div className="mt-1"><Rating doc={doc} /></div>
@@ -77,7 +78,7 @@ export function DokterTerdekat() {
     .map(doc => ({ doc, n: getNextSlot(data.d, [doc], data.now) }))
     .sort((a, b) => `${a.n?.date ?? 9}${a.n?.time}`.localeCompare(`${b.n?.date ?? 9}${b.n?.time}`))
     .slice(0, 3)
-  return <div className="mt-8 grid gap-4 md:grid-cols-3">{urut.map(({ doc }) => <KartuDokter key={doc.id} doc={doc} data={data} jam />)}</div>
+  return <div className="urut mt-8 grid gap-4 md:grid-cols-3">{urut.map(({ doc }) => <KartuDokter key={doc.id} doc={doc} data={data} jam />)}</div>
 }
 
 export function Pertanyaan() {

@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { getNextSlot, getSlots, kosong, praktik } from '@/lib/booking/slots'
 import { hariKe, tambahHari, tglPanjang, tglSedang } from '@/lib/waktu'
 import { useData, useLayarLebar, type Data } from '../data'
+import { Gulir } from '../efek'
 import { Avatar } from '../gambar'
 import { PilihJam, PilihTanggal, tanggalDokter } from '../pilih'
 import { ButtonLink, Card, Kosong, Select, SisaChip, SkeletonList } from '../ui'
@@ -27,8 +28,8 @@ function Isi({ data: { d, now, today } }: { data: Data }) {
         <div className="rounded-2xl bg-white p-3 max-lg:order-2 sm:p-4">{lebar ? <PilihTanggal name="tanggal" dates={tanggal} value={date} onChange={setPilih} per={10} cols="grid-cols-10" /> : <PilihTanggal name="tanggal" dates={tanggal} value={date} onChange={setPilih} per={5} cols="grid-cols-5" />}</div>
         <Select label="Layanan" hideLabel value={srv} onChange={e => setSrv(e.target.value)}><option value="">Semua layanan</option>{d.services.filter(s => s.visible).map(s => <option key={s.id} value={s.id}>{s.short}</option>)}</Select>
       </div>
-      <p aria-live="polite" className="mb-3 mt-7"><b className="text-lg font-bold text-pinus">{tglPanjang(date)}</b>, {hadir.length ? `${hadir.length} dokter praktik` : 'tidak ada dokter praktik'}</p>
-      <div className="space-y-3">
+      <p aria-live="polite" className="mb-3 mt-7"><b className="text-lg font-bold text-pinus">{tglPanjang(date)}</b>, {hadir.length ? <><Gulir>{hadir.length}</Gulir> dokter praktik</> : 'tidak ada dokter praktik'}</p>
+      <div key={date} className="urut space-y-3">
         {hadir.map(x => {
           const slots = getSlots(d, x, date, now), sisa = kosong(slots).length
           const n = sisa ? null : getNextSlot(d, [x], now, tambahHari(date, 1))

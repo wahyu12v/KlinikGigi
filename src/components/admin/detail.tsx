@@ -13,6 +13,7 @@ import { tglPanjang } from '@/lib/waktu'
 import { Gelembung, Kembali, rentang } from '../booking/bagian'
 import { Riwayat } from '../booking/detail'
 import { dokter, layanan, useAksi, useData, type Data } from '../data'
+import { Berbagi } from '../efek'
 import { PetaGigi } from '../peta-gigi'
 import { Button, ButtonLink, Card, Kosong, KV, SkeletonList, StatusChip, Textarea } from '../ui'
 import { AksiJanji, bisaTandai, Judul, useJanji } from './bagian'
@@ -42,7 +43,7 @@ function Isi({ data, a }: { data: Data; a: Appointment }) {
         {a.status === 'terkonfirmasi' && <><Button look="hapus" size="kecil" onClick={() => buka('batal', a)}>Batalkan</Button><Button look="garis" size="kecil" onClick={() => buka('ubah', a)}>Ubah Jadwal</Button></>}
         {bisaTandai(a, today) && <><Button look="garis" size="kecil" onClick={() => buka('absen', a)}>Tidak Hadir</Button><Button size="kecil" icon={Check} busy={busy && 'Menyimpan…'} onClick={() => selesai(a)}>Tandai Selesai</Button></>}
         {a.status !== 'terkonfirmasi' && <ButtonLink size="kecil" look="garis" href={`/admin/janji/baru?dari=${a.code}`}>Buat Janji Lagi</ButtonLink>}
-      </>}>{a.patientName}</Judul>
+      </>}><Berbagi nama={`pasien-${a.code}`} teks><span className="inline-block">{a.patientName}</span></Berbagi></Judul>
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_320px]">
         <div className="space-y-5">
           <Card><div className="flex items-center justify-between"><h2 className="judul-kartu">Kunjungan</h2><StatusChip status={a.status} /></div>

@@ -1,10 +1,12 @@
 'use client'
 
 import { CalendarPlus, CircleCheck, CircleX, TriangleAlert, X } from 'lucide-react'
-import { LazyMotion, MotionConfig } from 'motion/react'
+import { AnimatePresence, LazyMotion, MotionConfig } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode, type Ref } from 'react'
 import { nyalakan, toast, tutupToast, useClinic, useUi, type Toast } from '@/lib/store'
+import { PEGAS } from './efek'
 import { Button, cx, Modal } from './ui'
 
 const muatGerak = () => import('./gerak').then(x => x.default)
@@ -16,10 +18,10 @@ const RUPA = {
   bad: [CircleX, 'text-bad', 'bg-bad'],
 } as const
 
-function Pesan({ t }: { t: Toast }) {
+function Pesan({ t, ref }: { t: Toast; ref?: Ref<HTMLDivElement> }) {
   const [I, warna, garis] = RUPA[t.kind]
   return (
-    <div className={cx('group pointer-events-auto animate-toast overflow-hidden rounded-xl bg-white shadow-angkat ring-1 ring-line', warna)}>
+    <m.div ref={ref} layout initial={{ opacity: 0, y: 40, scale: .94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 60, transition: { duration: .18 } }} transition={PEGAS} className={cx('group pointer-events-auto overflow-hidden rounded-xl bg-white shadow-angkat ring-1 ring-line', warna)}>
       <div className="flex items-center gap-3 p-3.5 text-[14.5px]">
         <I size={22} className="shrink-0" aria-hidden />
         <div className="min-w-0 flex-1 text-ink"><b className="font-semibold">{t.title}</b>{t.body && <p className="text-mute">{t.body}</p>}</div>
@@ -28,7 +30,7 @@ function Pesan({ t }: { t: Toast }) {
       </div>
       {/* Garis ini sekaligus penghitung waktunya, jadi berhenti saat kursor atau fokus ada di pesan. */}
       <div className={cx('h-1 origin-left animate-waktu group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused]', garis)} onAnimationEnd={e => { e.stopPropagation(); tutupToast(t.id) }} />
-    </div>
+    </m.div>
   )
 }
 
@@ -66,9 +68,9 @@ export function Penyedia({ children }: { children: ReactNode }) {
     <LazyMotion features={muatGerak} strict><MotionConfig reducedMotion="user">
       <Diblokir />
       {children}
-      <div aria-live="polite" className="tanpa-cetak pointer-events-none fixed inset-x-4 bottom-24 z-[60] space-y-3 sm:left-auto sm:w-[400px] lg:bottom-6 lg:right-6">
-        {toasts.map(t => <Pesan key={t.id} t={t} />)}
-      </div>
+      <m.div layoutRoot aria-live="polite" className="tanpa-cetak pointer-events-none fixed inset-x-4 bottom-24 z-[60] space-y-3 sm:left-auto sm:w-[400px] lg:bottom-6 lg:right-6">
+        <AnimatePresence mode="popLayout">{toasts.map(t => <Pesan key={t.id} t={t} />)}</AnimatePresence>
+      </m.div>
     </MotionConfig></LazyMotion>
   )
 }

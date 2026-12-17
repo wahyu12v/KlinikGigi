@@ -1,6 +1,7 @@
 'use client'
 
 import { Check } from 'lucide-react'
+import * as m from 'motion/react-m'
 import Link from 'next/link'
 import { createContext, use, useState, type ReactNode } from 'react'
 import { cancelAppointment, rescheduleAppointment, updateStatus } from '@/lib/api'
@@ -10,6 +11,7 @@ import { toast } from '@/lib/store'
 import type { Appointment } from '@/lib/types'
 import { keMs, tambahHari, tglAngka, tglPanjang, tglPendek, tglSedang } from '@/lib/waktu'
 import { dokter, kabarGalat, layanan, useAksi, useData, useLayarLebar, type Data } from '../data'
+import { Berbagi, PEGAS_LEMBUT } from '../efek'
 import { Avatar } from '../gambar'
 import { PetaGigi } from '../peta-gigi'
 import { PilihJam, PilihTanggal, tanggalDokter } from '../pilih'
@@ -27,10 +29,13 @@ export const Tabel = ({ head, children, className }: { head: string[]; children:
   <div className="relative overflow-x-auto rounded-xl bg-white ring-1 ring-line/70">
     <table className={cx('w-full text-left text-sm [&_td]:px-3 [&_td]:py-3 [&_tbody_tr]:border-t [&_tbody_tr]:border-line [&_tbody_tr]:transition-colors [&_th]:whitespace-nowrap [&_th]:px-3 [&_th]:py-3.5 [&_th]:font-semibold min-[1360px]:[&_td]:px-5 min-[1360px]:[&_th]:px-5', className)}>
       <thead className="text-[13px] text-mute"><tr>{head.map((h, i) => <th key={i} scope="col">{h || <span className="sr-only">Aksi</span>}</th>)}</tr></thead>
-      <tbody>{children}</tbody>
+      <tbody className="urut-pudar">{children}</tbody>
     </table>
   </div>
 )
+
+/** Baris tabel yang bergeser ke tempat barunya saat daftar disaring. */
+export const Baris = ({ children, className }: { children: ReactNode; className?: string }) => <m.tr layout="position" transition={PEGAS_LEMBUT} className={className}>{children}</m.tr>
 
 export const Dok = ({ data, id }: { data: Data; id: string }) => <span className="flex items-center gap-2 whitespace-nowrap"><Avatar id={id} size={26} className="rounded-full" />{dokter(data.d, id).short}</span>
 export const bisaTandai = (a: Appointment, today: string) => a.status === 'terkonfirmasi' && a.date <= today
@@ -147,7 +152,7 @@ function Ubah({ data: { d, now, today }, a, open, onClose }: P) {
           const slots = getSlots(d, x, date, now, opsi).map(s => (x.id === a.doctorId && date === a.date && s.time === a.time ? { ...s, status: 'terisi' as const } : s))
           return (
             <div key={x.id}><p className="mb-2 text-[14.5px] font-medium">{x.short} <span className="font-normal text-mute">{x.id === a.doctorId ? `(${kosong(slots).length} kosong)` : `(juga melayani ${layanan(d, a.serviceId).short}, ${kosong(slots).length} kosong)`}</span></p>
-              <PilihJam name="jam-ubah" label={`Jam ${x.short}`} slots={slots} value={ke?.doctorId === x.id ? ke.time : ''} onChange={time => setKe({ doctorId: x.id, time })} /></div>
+              <PilihJam key={date} name="jam-ubah" label={`Jam ${x.short}`} slots={slots} value={ke?.doctorId === x.id ? ke.time : ''} onChange={time => setKe({ doctorId: x.id, time })} /></div>
           )
         })}
       </div>
@@ -170,4 +175,4 @@ export function BarisPonsel({ data, a, tanggal }: { data: Data; a: Appointment; 
 /** Janji dari luar yang baru masuk, disorot sebentar di daftar. */
 export const baruMasuk = (a: Appointment, now: number) => a.source === 'situs' && now - a.createdAt < 60_000
 export const urutWaktu = (a: Appointment, b: Appointment) => keMs(a.date, a.time) - keMs(b.date, b.time)
-export const Nama = ({ a }: { a: Appointment }) => <Link href={`/admin/janji/${a.code}`} className="whitespace-nowrap font-semibold hover:text-teal hover:underline">{a.patientName}</Link>
+export const Nama = ({ a }: { a: Appointment }) => <Berbagi nama={`pasien-${a.code}`} teks><Link href={`/admin/janji/${a.code}`} className="inline-block whitespace-nowrap font-semibold hover:text-teal hover:underline">{a.patientName}</Link></Berbagi>

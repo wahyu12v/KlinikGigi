@@ -9,13 +9,21 @@ import { keMs, tglPendek } from '../waktu'
 
 const jeda = () => new Promise(r => setTimeout(r, 300 + Math.random() * 300))
 
-/** Baca data terbaru dari tab lain, lalu ubah. Tidak ada jeda di antaranya, jadi slot tidak bisa diambil dua kali. */
+/**
+ * Baca data terbaru dari tab lain, lalu ubah. Antar-tab bergiliran, jadi slot tidak bisa diambil dua kali.
+ * Giliran ditahan sebentar setelah menulis karena localStorage baru terbaca di tab lain beberapa milidetik kemudian.
+ */
 async function tulis<T>(fn: (d: Clinic) => [Partial<Clinic>, T]): Promise<T> {
   await jeda()
-  muatUlang()
-  const [ubah, hasil] = fn(useClinic.getState())
-  useClinic.setState(ubah)
-  return hasil
+  const kerja = async () => {
+    muatUlang()
+    const [ubah, hasil] = fn(useClinic.getState())
+    useClinic.setState(ubah)
+    await new Promise(r => setTimeout(r, 60))
+    return hasil
+  }
+  // navigator.locks hanya ada di https dan localhost.
+  return navigator.locks ? await navigator.locks.request('dentacare-tulis', kerja) : kerja()
 }
 
 const cari = (d: Clinic, code: string) => {

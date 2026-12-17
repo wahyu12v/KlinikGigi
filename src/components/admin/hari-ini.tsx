@@ -1,21 +1,24 @@
 'use client'
 
 import { Check, DoorOpen, Plus, Printer } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import Link from 'next/link'
 import { useState } from 'react'
 import { getSlots, praktik } from '@/lib/booking/slots'
 import type { Appointment } from '@/lib/types'
 import { hariKe, jamDari, keMs, keMenit, tambahHari, tglPanjang, tglSedang } from '@/lib/waktu'
 import { dokter, layanan, useData, type Data } from '../data'
+import { Gulir, PEGAS_LEMBUT } from '../efek'
 import { Avatar } from '../gambar'
 import { PetaGigi } from '../peta-gigi'
 import { Button, ButtonLink, Card, cx, Kosong, Skeleton, SkeletonList, StatusChip } from '../ui'
 import { AksiJanji, BarisPonsel, baruMasuk, bisaTandai, Dok, Judul, Nama, Tabel, urutWaktu, useJanji } from './bagian'
 
 export const Angka = ({ items }: { items: [string | number, string, string][] }) => (
-  <dl className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <dl className="urut mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
     {items.map(([n, l, s]) => (
-      <Card key={l} className="flex flex-col p-4 sm:p-5"><dt className="text-[14.5px] font-semibold text-pinus">{l}</dt><dd className="mt-2"><span className="text-[34px] font-extrabold leading-none tracking-tight text-pinus lg:text-[40px]">{n}</span><span className="mt-1.5 block text-[13.5px] text-mute">{s}</span></dd></Card>
+      <Card key={l} className="flex flex-col p-4 sm:p-5"><dt className="text-[14.5px] font-semibold text-pinus">{l}</dt><dd className="mt-2"><span className="text-[34px] font-extrabold leading-none tracking-tight text-pinus lg:text-[40px]"><Gulir mulai>{n}</Gulir></span><span className="mt-1.5 block text-[13.5px] text-mute">{s}</span></dd></Card>
     ))}
   </dl>
 )
@@ -23,14 +26,14 @@ export const Angka = ({ items }: { items: [string | number, string, string][] })
 /** Pasien berikutnya. Ini yang paling sering dicari staf, jadi tindakannya langsung di sini. */
 function Berikutnya({ data: { d, now }, a, bareng }: { data: Data; a?: Appointment; bareng: Appointment[] }) {
   const { buka, selesai, busy } = useJanji()
-  if (!a) return <div className="flex flex-col justify-center rounded-2xl bg-mint p-6 lg:p-8"><h2 className="text-2xl font-bold tracking-tight text-pinus">Tidak ada pasien lagi hari ini</h2><p className="mt-2 max-w-[44ch]">Semua janji hari ini sudah lewat. Pastikan statusnya sudah ditandai di daftar bawah.</p></div>
+  if (!a) return <div className="flex h-full flex-col justify-center rounded-2xl bg-mint p-6 lg:p-8"><h2 className="text-2xl font-bold tracking-tight text-pinus">Tidak ada pasien lagi hari ini</h2><p className="mt-2 max-w-[44ch]">Semua janji hari ini sudah lewat. Pastikan statusnya sudah ditandai di daftar bawah.</p></div>
   const menit = keMenit(a.time) - keMenit(jamDari(now))
   const lama = menit < 60 ? `${menit} menit lagi` : `${Math.floor(menit / 60)} jam ${menit % 60 ? `${menit % 60} menit ` : ''}lagi`
   return (
-    <section aria-labelledby="berikutnya" className="flex justify-between gap-4 rounded-2xl bg-mint p-5 sm:p-7">
+    <section aria-labelledby="berikutnya" className="flex h-full justify-between gap-4 rounded-2xl bg-mint p-5 sm:p-7">
       <div className="flex min-w-0 flex-1 flex-col">
         <p id="berikutnya" className="font-semibold text-pinus">Pasien berikutnya, {lama}</p>
-        <p className="mt-1 text-[60px] font-extrabold leading-none tracking-[-.04em] text-pinus lg:text-[76px]">{a.time}</p>
+        <p className="mt-1 text-[60px] font-extrabold leading-none tracking-[-.04em] text-pinus lg:text-[76px]"><Gulir mulai>{a.time}</Gulir></p>
         <Link href={`/admin/janji/${a.code}`} className="mt-4 w-fit text-2xl font-bold leading-tight tracking-tight text-pinus underline-offset-4 hover:underline">{a.patientName}</Link>
         <p className="mt-1 flex items-center gap-2"><Avatar id={a.doctorId} size={28} className="rounded-full" />{layanan(d, a.serviceId).short}, {dokter(d, a.doctorId).short}</p>
         {a.complaint ? <p className="mt-2 max-w-[48ch] text-[15px]">“{a.complaint}”</p> : null}
@@ -55,12 +58,12 @@ function PapanSlot({ data: { d, now, today }, semua }: { data: Data; semua: Appo
   const kotak = 'flex h-9 items-center justify-center rounded-md text-[13px] font-semibold'
   return (
     <Card className="rounded-2xl p-5 sm:p-6">
-      <div className="flex items-baseline justify-between gap-3"><h2 className="judul-kartu">Slot hari ini</h2><p className="text-sm text-mute"><b className="font-bold text-pinus">{isi}</b> dari {total} terisi</p></div>
+      <div className="flex items-baseline justify-between gap-3"><h2 className="judul-kartu">Slot hari ini</h2><p className="text-sm text-mute"><b className="font-bold text-pinus"><Gulir>{isi}</Gulir></b> dari {total} terisi</p></div>
       <div className="mt-4 space-y-4">
         {baris.map(({ x, slots }) => (
           <div key={x.id}>
             <p className="mb-1.5 flex items-center gap-2 text-sm font-semibold"><Avatar id={x.id} size={24} className="rounded-full" />{x.short}</p>
-            <div className="grid grid-cols-6 gap-1">
+            <div className="urut grid grid-cols-6 gap-1">
               {slots.map(s => s.a
                 ? <button key={s.time} type="button" onClick={() => buka('cepat', s.a!)} aria-label={`${s.time}, ${s.a.patientName}`} title={s.a.patientName} className={cx(kotak, 'transition-colors', s.a.status === 'terkonfirmasi' ? 'bg-teal text-white hover:bg-teal-2' : 'bg-mint text-pinus hover:bg-mint-2')}>{s.time}</button>
                 : s.status === 'kosong'
@@ -105,16 +108,20 @@ function Isi({ data }: { data: Data }) {
     <>
       <Judul sub={`Pukul ${jamDari(now)} WIB. ${hadir.length} dokter praktik hari ini.`} aksi={<><Button look="garis" size="kecil" icon={Printer} onClick={() => print()} className="max-lg:hidden">Cetak Daftar</Button><ButtonLink href="/admin/janji/baru" size="kecil" icon={Plus}>Buat Janji</ButtonLink></>}>{tglPanjang(today)}</Judul>
       <div className="tanpa-cetak mb-4 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-        <Berikutnya data={data} a={berikut} bareng={berikut ? depan.filter(a => a.time === berikut.time && a !== berikut) : []} />
+        <div className="relative"><AnimatePresence mode="popLayout" initial={false}>
+          <m.div key={berikut?.code ?? ''} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60, transition: { duration: .2 } }} transition={PEGAS_LEMBUT} className="h-full w-full">
+            <Berikutnya data={data} a={berikut} bareng={berikut ? depan.filter(a => a.time === berikut.time && a !== berikut) : []} />
+          </m.div>
+        </AnimatePresence></div>
         {hadir.length ? <PapanSlot data={data} semua={semua} /> : null}
       </div>
       <Angka items={[[semua.length, 'Janji hari ini', semua.length ? `janji pertama ${semua[0].time}` : 'belum ada'], [hitung('selesai'), 'Selesai', `dari ${semua.length} janji`], [depan.length, 'Belum selesai', berikut ? `berikutnya ${berikut.time}` : 'tidak ada yang akan datang'], [absen.length, 'Tidak hadir', absen.length ? 'perlu dihubungi' : 'semua datang']]} />
-      {absen.length ? (
-        <section className="tanpa-cetak mb-5 rounded-xl bg-warnb p-4 sm:px-5">
+      <AnimatePresence initial={false}>{absen.length ? (
+        <m.section key="absen" initial={{ opacity: 0, height: 0, marginBottom: 0 }} animate={{ opacity: 1, height: 'auto', marginBottom: 20 }} exit={{ opacity: 0, height: 0, marginBottom: 0 }} transition={PEGAS_LEMBUT} className="tanpa-cetak overflow-hidden rounded-xl bg-warnb"><div className="p-4 sm:px-5">
           <h2 className="judul-kartu">Perlu tindakan</h2>
           {absen.map(a => <p key={a.code} className="mt-1 flex flex-wrap items-center gap-x-3 text-[15px]"><span><b className="font-semibold">{a.patientName}</b> tidak hadir pukul {a.time}.</span><Link href={`/admin/janji/baru?dari=${a.code}`} className="inline-flex min-h-9 items-center font-semibold text-teal underline underline-offset-2">Buat jadwal baru</Link></p>)}
-        </section>
-      ) : null}
+        </div></m.section>
+      ) : null}</AnimatePresence>
       <div className="max-lg:hidden print:block">
         <Tabel head={['Jam', 'Pasien', 'Dokter', 'Layanan', 'Status', '']}>
           {semua.map(a => (

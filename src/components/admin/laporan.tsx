@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { unduhCsv } from '@/lib/unduh'
 import { hariPendek, keMs, senin, tambahHari, tglAngka, tglPendek, tglSedang } from '@/lib/waktu'
 import { useData, type Data } from '../data'
+import { Gulir } from '../efek'
 import { Button, Card, Segmen, SkeletonList } from '../ui'
 import { Judul } from './bagian'
 import { Angka } from './hari-ini'
@@ -19,12 +20,12 @@ const Keterangan = ({ children, sisi = 'left-1/2 -translate-x-1/2' }: { children
 
 const Mendatar = ({ rows }: { rows: Nilai[] }) => (
   <ul className="mt-4 space-y-1.5">{rows.map(r => (
-    <li key={r.l} className="group relative py-1 text-sm"><Keterangan>{r.lengkap}</Keterangan><div className="flex justify-between gap-3"><span>{r.l}</span><b className="font-bold text-pinus">{r.nilai}</b></div><div aria-hidden className="mt-1.5 h-3 rounded-r bg-off"><div className="h-3 rounded-r bg-teal transition-colors group-hover:bg-teal-2" style={{ width: `${r.p * 100}%` }} /></div></li>
+    <li key={r.l} className="group relative py-1 text-sm"><Keterangan>{r.lengkap}</Keterangan><div className="flex justify-between gap-3"><span>{r.l}</span><b className="font-bold text-pinus"><Gulir mulai>{r.nilai}</Gulir></b></div><div aria-hidden className="mt-1.5 h-3 rounded-r bg-off"><div className="h-3 rounded-r bg-teal transition-[width,background-color] duration-500 ease-lembar group-hover:bg-teal-2 starting:w-0!" style={{ width: `${r.p * 100}%` }} /></div></li>
   ))}</ul>
 )
 const Tegak = ({ rows }: { rows: Nilai[] }) => (
   <ul className="mt-4 flex h-[270px] gap-2 border-b border-edge">{rows.map((r, i) => (
-    <li key={r.l} className="group relative flex flex-1 flex-col items-center justify-end"><Keterangan sisi={i < 2 ? 'left-0' : i > 3 ? 'right-0' : undefined}>{r.lengkap}</Keterangan><b className="text-sm font-bold text-pinus">{r.nilai}</b><div aria-hidden className="mt-1 w-full max-w-9 rounded-t bg-teal transition-colors group-hover:bg-teal-2" style={{ height: `${r.p * 82}%` }} /><span className="absolute -bottom-7 text-[13px] text-mute">{r.l}</span></li>
+    <li key={i} className="group relative flex flex-1 flex-col items-center justify-end"><Keterangan sisi={i < 2 ? 'left-0' : i > 3 ? 'right-0' : undefined}>{r.lengkap}</Keterangan><b className="text-sm font-bold text-pinus"><Gulir mulai>{r.nilai}</Gulir></b><div aria-hidden className="mt-1 w-full max-w-9 rounded-t bg-teal transition-[height,background-color] duration-500 ease-lembar group-hover:bg-teal-2 starting:h-0!" style={{ height: `${r.p * 82}%` }} /><span className="absolute -bottom-7 text-[13px] text-mute">{r.l}</span></li>
   ))}</ul>
 )
 const Angkanya = ({ rows }: { rows: Nilai[] }) => <table className="mt-4 w-full text-left text-[15px]"><tbody>{rows.map(r => <tr key={r.l} className="border-b border-line last:border-0"><th scope="row" className="py-2.5 font-normal">{r.l}</th><td className="py-2.5 text-right font-bold text-pinus">{r.nilai}</td></tr>)}</tbody></table>

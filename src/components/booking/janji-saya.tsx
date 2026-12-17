@@ -5,18 +5,19 @@ import Link from 'next/link'
 import type { Appointment, Clinic } from '@/lib/types'
 import { bulanPendek, hariPendek, JAM, keMs } from '@/lib/waktu'
 import { dokter, layanan, useData } from '../data'
+import { Berbagi } from '../efek'
 import { ButtonLink, Card, Kosong, StatusChip } from '../ui'
 import { CariJanji, Muat, rentang } from './bagian'
 
 const Daftar = ({ d, list }: { d: Clinic; list: Appointment[] }) => (
-  <div className="space-y-3">
+  <div className="urut space-y-3">
     {list.map(a => (
-      <Link key={a.code} href={`/janji-saya/${a.code}`} className="flex items-center gap-3.5 rounded-2xl bg-white p-4 transition-colors hover:bg-embun sm:gap-5 sm:p-5">
+      <Berbagi key={a.code} nama={`tiket-${a.code}`}><Link href={`/janji-saya/${a.code}`} className="flex items-center gap-3.5 rounded-2xl bg-white p-4 transition-colors hover:bg-embun sm:gap-5 sm:p-5">
         <span className="w-[68px] shrink-0 rounded-xl bg-mint py-2.5 text-center text-[13px] font-medium text-pinus">{hariPendek(a.date)}<b className="block text-[26px] font-extrabold leading-tight text-pinus">{Number(a.date.slice(8))}</b>{bulanPendek(a.date)}</span>
         <span className="min-w-0 flex-1 text-sm text-mute"><b className="block font-bold leading-snug text-pinus sm:text-lg">{layanan(d, a.serviceId).short}</b>{dokter(d, a.doctorId).short}, {rentang(a, d)}<span className="block">{a.patientName}, {a.code}</span><span className="mt-1.5 block sm:hidden"><StatusChip status={a.status} /></span></span>
         <span className="max-sm:hidden"><StatusChip status={a.status} /></span>
         <ChevronRight size={20} className="shrink-0 text-mute" aria-hidden />
-      </Link>
+      </Link></Berbagi>
     ))}
   </div>
 )

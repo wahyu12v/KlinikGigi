@@ -1,7 +1,6 @@
 'use client'
 
 import { Bell, CalendarDays, CalendarPlus, CalendarX, ChartColumn, ClipboardList, LayoutDashboard, Menu, MessageCircle, Monitor, Plus, RotateCcw, Search, Settings, Stethoscope, Tag, UserRound, Users, type LucideIcon } from 'lucide-react'
-import * as m from 'motion/react-m'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Dialog as R, Popover } from 'radix-ui'
@@ -42,9 +41,9 @@ function Notifikasi() {
   const belum = list.filter(n => !n.read).length
   return (
     <Popover.Root open={buka} onOpenChange={setBuka}>
-      <Popover.Trigger aria-label={`Notifikasi, ${belum} belum dibaca`} className="relative rounded-full bg-white p-3 text-pinus transition-colors hover:bg-mint"><Bell size={20} aria-hidden />{!!belum && <i className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-bad" />}</Popover.Trigger>
+      <Popover.Trigger aria-label={`Notifikasi, ${belum} belum dibaca`} className="relative rounded-full bg-white p-3 text-pinus transition-colors hover:bg-mint"><Bell size={20} aria-hidden />{!!belum && <i key={belum} className="animate-tumbuh absolute right-1.5 top-1.5 size-2.5 rounded-full bg-bad" />}</Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="end" sideOffset={8} collisionPadding={12} className="z-50 w-[390px] max-w-[calc(100vw-24px)] animate-muncul rounded-2xl bg-white shadow-angkat ring-1 ring-line outline-none">
+        <Popover.Content align="end" sideOffset={8} collisionPadding={12} className="z-50 w-[390px] max-w-[calc(100vw-24px)] animate-muncul rounded-2xl bg-white shadow-angkat data-[state=closed]:animate-latar-keluar ring-1 ring-line outline-none">
           <div className="flex items-center justify-between px-5 py-3"><b className="judul-kartu">Notifikasi</b>{!!belum && <button type="button" onClick={() => readNotifications()} className="min-h-9 text-sm font-semibold text-teal hover:underline">Tandai semua dibaca</button>}</div>
           <div className="max-h-[60dvh] overflow-y-auto overscroll-contain">
             {list.slice(0, 12).map(n => {
@@ -126,17 +125,17 @@ export function Panel({ children }: { children: ReactNode }) {
       <aside className="tanpa-cetak bidang-gelap sticky top-0 h-dvh w-[252px] shrink-0 p-3 pr-0 max-lg:hidden">
         <div className="flex h-full flex-col overflow-y-auto rounded-2xl bg-pinus p-4 text-white">
           <Link href="/admin" className="w-fit rounded-lg px-2 pb-6 pt-2" aria-label="Panel Dentacare"><Logo light /></Link>
-          <m.nav layoutRoot aria-label="Panel">
+          <nav aria-label="Panel" className="menu-luncur">
+            <span aria-hidden className="luncur rounded-full bg-mint-2" />
             {MENU.map(([h, l, I]) => {
               const on = aktif(path, h)
               return (
                 <Link key={h} href={h} aria-current={on ? 'page' : undefined} className={cx('relative mb-0.5 flex h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors', on ? 'font-semibold text-pinus' : 'text-mint hover:bg-pinus-3 hover:text-white')}>
-                  {on ? <m.span aria-hidden layoutId="menu-panel" transition={{ type: 'spring', stiffness: 460, damping: 40 }} className="absolute inset-0 rounded-full bg-mint-2" /> : null}
                   <I size={18} className="relative" aria-hidden /><span className="relative">{l}</span>
                 </Link>
               )
             })}
-          </m.nav>
+          </nav>
           <div className="mt-auto pt-5">
             <div className="rounded-xl bg-pinus-3 p-3.5 text-[13px] leading-snug"><b className="font-semibold">Mode demo</b><p className="text-mint">Tersimpan di browser ini.</p><button type="button" onClick={() => setUlang(true)} className="mt-1 flex min-h-8 items-center gap-1.5 font-semibold underline-offset-2 hover:underline"><RotateCcw size={14} aria-hidden />Atur ulang demo</button></div>
             <div className="mt-4 flex items-center gap-3 px-1"><span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-mint-2 text-sm font-bold text-pinus">RS</span><span className="text-sm leading-tight"><b className="font-semibold">Rani Safitri</b><span className="block text-mint">Staf pendaftaran</span></span></div>
@@ -144,7 +143,7 @@ export function Panel({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="tanpa-cetak sticky top-0 z-30 flex h-16 items-center gap-2 bg-mist/90 px-4 backdrop-blur-md sm:gap-3 lg:h-[76px] lg:px-8">
+        <header className="tanpa-cetak [view-transition-name:bilah] sticky top-0 z-30 flex h-16 items-center gap-2 bg-mist/90 px-4 backdrop-blur-md sm:gap-3 lg:h-[76px] lg:px-8">
           <Link href="/admin" className="lg:hidden" aria-label="Panel Dentacare"><Logo /></Link>
           <button type="button" onClick={() => setCari(true)} aria-label="Cari pasien atau kode janji" className="flex h-11 items-center gap-2.5 rounded-full bg-white px-4 text-[15px] text-mute transition-colors hover:bg-mint hover:text-pinus max-lg:ml-auto max-lg:px-3 lg:w-[380px]"><Search size={19} aria-hidden /><span className="max-lg:hidden">Cari pasien atau kode janji…</span><kbd className="ml-auto rounded-md bg-mist px-2 py-0.5 font-sans text-xs max-lg:hidden">Ctrl K</kbd></button>
           <ButtonLink href="/" look="putih" icon={Monitor} className="ml-auto max-lg:hidden">Lihat situs</ButtonLink>

@@ -54,20 +54,23 @@
   --ease-lembar: cubic-bezier(.32, .72, 0, 1);
   --ease-keluar: cubic-bezier(.4, 0, 1, 1);
 
+  /* Pegas yang sama wataknya dengan PEGAS di efek.tsx, ditulis sebagai kurva CSS. */
+  --ease-pegas: linear(0, 0.085, 0.275, 0.493, 0.693, 0.853, 0.965, 1.032, 1.065, 1.074, 1.067, 1.053, 1.036, 1.022, 1.01, 1.002, 0.997, 0.995, 0.995, 0.995, 0.996, 0.997, 0.998, 0.999, 1);
+
   --animate-muncul: muncul 200ms var(--ease-masuk) both;
-  --animate-jendela: jendela 320ms var(--ease-lembar) both;
+  --animate-jendela: jendela 500ms var(--ease-pegas) both;
   --animate-jendela-keluar: jendela-keluar 160ms var(--ease-keluar) both;
   --animate-lembar: lembar 320ms var(--ease-lembar) both;
   --animate-lembar-keluar: lembar-keluar 160ms var(--ease-keluar) both;
   --animate-latar: latar 200ms linear both;
   --animate-latar-keluar: latar-keluar 160ms linear both;
-  --animate-maju: maju 320ms var(--ease-lembar) both;
-  --animate-mundur: mundur 320ms var(--ease-lembar) both;
-  --animate-toast: toast 260ms var(--ease-masuk) both;
   --animate-waktu: waktu 6s linear both;
   --animate-getar: getar 280ms ease-out both;
-  --animate-gigi: gigi 260ms var(--ease-masuk);
+  --animate-gigi: gigi 460ms var(--ease-pegas);
   --animate-tumbuh: tumbuh 420ms var(--ease-masuk) both;
+  --animate-silang-a: silang-a 420ms 60ms var(--ease-pegas) both;
+  --animate-silang-b: silang-b 420ms 60ms var(--ease-pegas) both;
+  --animate-silang-c: latar-keluar 120ms 60ms linear both;
   --animate-garis: garis 360ms ease-out both;
   --animate-centang: garis 180ms 340ms ease-out both;
   --animate-isi: latar 120ms 320ms linear both;
@@ -84,9 +87,8 @@
   @keyframes lembar-keluar { to { transform: translateY(100%) } }
   @keyframes latar { from { opacity: 0 } }
   @keyframes latar-keluar { to { opacity: 0 } }
-  @keyframes maju { from { opacity: 0; transform: translateX(40%) } }
-  @keyframes mundur { from { opacity: 0; transform: translateX(-40%) } }
-  @keyframes toast { from { opacity: 0; transform: translateY(24px) scale(.97) } }
+  @keyframes silang-a { to { transform: translateY(7px) rotate(45deg) } }
+  @keyframes silang-b { to { transform: translateY(-7px) rotate(-45deg) } }
   @keyframes waktu { to { transform: scaleX(0) } }
   @keyframes getar { 25% { transform: translateX(-5px) } 55% { transform: translateX(4px) } 80% { transform: translateX(-2px) } }
   @keyframes gigi { 40% { scale: 1.18 } }
@@ -118,8 +120,69 @@
   ::selection { background: var(--color-gusi); color: var(--color-pinus) }
 }
 
+@keyframes urut { from { opacity: 0; transform: translateY(14px) scale(.97) } }
+@keyframes pudar { from { opacity: 0 } }
+
+@layer components {
+  /* Stagger: anak-anaknya muncul berurutan. Dibatasi 12 langkah supaya daftar panjang tidak terasa lambat. */
+  .urut > *, .urut-pudar > * { --i: 11; animation: urut 420ms var(--ease-masuk) calc(var(--i) * 34ms) backwards }
+  .urut-pudar > * { animation: pudar 200ms linear calc(var(--i) * 20ms) backwards }
+  .urut > :nth-child(1), .urut-pudar > :nth-child(1) { --i: 0 }
+  .urut > :nth-child(2), .urut-pudar > :nth-child(2) { --i: 1 }
+  .urut > :nth-child(3), .urut-pudar > :nth-child(3) { --i: 2 }
+  .urut > :nth-child(4), .urut-pudar > :nth-child(4) { --i: 3 }
+  .urut > :nth-child(5), .urut-pudar > :nth-child(5) { --i: 4 }
+  .urut > :nth-child(6), .urut-pudar > :nth-child(6) { --i: 5 }
+  .urut > :nth-child(7), .urut-pudar > :nth-child(7) { --i: 6 }
+  .urut > :nth-child(8), .urut-pudar > :nth-child(8) { --i: 7 }
+  .urut > :nth-child(9), .urut-pudar > :nth-child(9) { --i: 8 }
+  .urut > :nth-child(10), .urut-pudar > :nth-child(10) { --i: 9 }
+  .urut > :nth-child(11), .urut-pudar > :nth-child(11) { --i: 10 }
+
+  /* Angka bergulir. Teks asli dibuat bening, lalu kolom 0 sampai 9 digeser di atasnya. */
+  .gulir { position: relative; display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums }
+  .gulir > :first-child { -webkit-text-fill-color: transparent }
+  .gulir > :last-child { position: absolute; inset: 0; display: flex; pointer-events: none }
+  .gulir i, .gulir u { display: block; height: 1lh; overflow: clip; font-style: normal; text-decoration: none }
+  .gulir i::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; display: block; white-space: pre; transform: translateY(calc(var(--d) * -1lh)); transition: transform 620ms var(--ease-pegas) calc(var(--i) * 35ms) }
+  .gulir u::before { content: attr(data-c); white-space: pre }
+  @starting-style { .gulir[data-mulai] i::before { transform: translateY(0) } }
+
+  /* Latar menu aktif menempel ke tautan yang sedang dibuka, lalu meluncur dengan pegas saat tautannya berganti. */
+  .menu-luncur { position: relative }
+  .menu-luncur > [aria-current] { anchor-name: --menu-aktif; background: var(--color-mint-2) }
+  .menu-luncur > .luncur { display: none }
+  @supports (anchor-name: --a) {
+    .menu-luncur > [aria-current] { background: none }
+    .menu-luncur > .luncur { display: block; position: absolute; position-anchor: --menu-aktif; top: anchor(top); right: anchor(right); bottom: anchor(bottom); left: anchor(left); transition: inset 480ms var(--ease-pegas) }
+  }
+
+  /* Jawaban pertanyaan membuka dan menutup dengan tinggi yang bergerak. */
+  details { interpolate-size: allow-keywords }
+  details::details-content { height: 0; overflow: clip; transition: height 320ms var(--ease-lembar), content-visibility 320ms allow-discrete }
+  details[open]::details-content { height: auto }
+}
+
+/* Elemen bersama antarhalaman (komponen Berbagi). */
+::view-transition { pointer-events: none }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms }
+::view-transition-group(.berbagi), ::view-transition-group(.berbagi-teks) { animation-duration: 500ms; animation-timing-function: var(--ease-lembar) }
+::view-transition-group(.berbagi) { overflow: clip; border-radius: var(--radius-2xl) }
+::view-transition-old(.berbagi), ::view-transition-new(.berbagi), ::view-transition-old(.berbagi-teks), ::view-transition-new(.berbagi-teks) { animation-duration: 260ms }
+::view-transition-old(.berbagi-teks), ::view-transition-new(.berbagi-teks) { width: auto; height: 100% }
+/* Bilah atas diam di tempat dan tetap di atas elemen yang sedang berpindah. */
+::view-transition-group(bilah) { z-index: 10 }
+::view-transition-old(bilah) { display: none }
+::view-transition-new(bilah) { animation: none }
+
+@media (forced-colors: active), print {
+  .gulir > :first-child { -webkit-text-fill-color: currentColor }
+  .gulir > :last-child { display: none }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important }
+  *, ::before, ::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important }
   /* Waktu tampil pesan tetap 6 detik karena garisnya penunjuk waktu, bukan hiasan. */
   .animate-waktu { animation-duration: 6s !important }
 }

@@ -9,6 +9,7 @@ import { unduhIcs } from '@/lib/unduh'
 import type { Appointment, Clinic } from '@/lib/types'
 import { jamDari, keMs, saat, tanggalDari, tglPanjang, tglSedang } from '@/lib/waktu'
 import { dokter, layanan, useData } from '../data'
+import { Berbagi } from '../efek'
 import { Avatar } from '../gambar'
 import { ringkasGigi } from '../peta-gigi'
 import { Alert, Button, ButtonLink, KV, StatusChip } from '../ui'
@@ -44,11 +45,11 @@ export function DetailJanji({ kode }: { kode: string }) {
       <Kembali href="/janji-saya">Janji Saya</Kembali>
       <div className="mt-2 grid items-start gap-8 lg:grid-cols-[1fr_360px] lg:gap-12">
         <div>
-          <Tiket judul="h1" kode={a.code} redup={a.status === 'dibatalkan'} aksi={<StatusChip status={a.status} />}>
+          <Berbagi nama={`tiket-${a.code}`}><div><Tiket judul="h1" kode={a.code} redup={a.status === 'dibatalkan'} aksi={<StatusChip status={a.status} />}>
             {a.status === 'dibatalkan' && akhir ? <Alert tone="bad" className="mt-3" title="Janji dibatalkan">{saat(akhir.at)}.{akhir.note && ` Alasan: ${akhir.note}.`}</Alert> : null}
             <div className="my-4 flex items-center gap-4"><Avatar id={a.doctorId} size={72} className="rounded-xl" /><div><b className="text-lg font-bold leading-tight tracking-tight text-pinus">{dokter(d, a.doctorId).name}</b><p className="text-[15px] text-mute">{layanan(d, a.serviceId).name}</p></div></div>
             <KV rows={[['Waktu', <span key="w" className={a.status === 'dibatalkan' ? 'line-through' : ''}>{tglPanjang(a.date)}, {rentang(a, d)}</span>], ['Pasien', a.patientName], ['WhatsApp', showPhone(a.phone)], ['Keluhan', [a.complaint, ringkasGigi(a.teeth)].filter(Boolean).join(' ') || 'Tidak diisi'], ['Tempat', tempat(d)]]} />
-          </Tiket>
+          </Tiket></div></Berbagi>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {depan && <>
               {boleh && <ButtonLink href={`/janji-saya/${a.code}/ubah`}>Ubah Jadwal</ButtonLink>}

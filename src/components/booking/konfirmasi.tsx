@@ -7,6 +7,7 @@ import { daftarPesan, waktuPengingat } from '@/lib/pesan'
 import { unduhIcs } from '@/lib/unduh'
 import { saat, tglPanjang } from '@/lib/waktu'
 import { dokter, layanan, useData } from '../data'
+import { Berbagi } from '../efek'
 import { Alert, Button, ButtonLink, cx, KV } from '../ui'
 import { Gelembung, Muat, PerluCocok, rentang, tempat } from './bagian'
 import { Tiket } from './tiket'
@@ -33,19 +34,19 @@ export function Konfirmasi({ kode }: { kode: string }) {
     <div className="mx-auto grid max-w-[1264px] items-start gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_390px] lg:gap-16 lg:py-12">
       <div>
         {aktif ? (
-          <svg viewBox="0 0 56 56" width="64" height="64" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <Berbagi nama="tanda-jadi"><svg viewBox="0 0 56 56" width="64" height="64" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <circle cx="28" cy="28" r="26" className={cx('fill-mint', baru && 'animate-isi')} />
             <circle cx="28" cy="28" r="26" strokeWidth="2.5" pathLength="1" strokeDasharray="1" transform="rotate(-90 28 28)" className={cx('stroke-teal', baru && 'animate-garis')} />
             <path d="M18 28.5L25 35.5L38.5 21.5" strokeWidth="3.8" pathLength="1" strokeDasharray="1" className={cx('stroke-teal', baru && 'animate-centang')} />
-          </svg>
+          </svg></Berbagi>
         ) : null}
         <div className={cx(baru && 'animate-judul')}>
           <h1 ref={judul} tabIndex={-1} className="judul-halaman mt-4 outline-none">{aktif ? 'Janji temu Anda terkonfirmasi' : 'Janji ini sudah tidak aktif'}</h1>
           <p className="mt-2 text-[17px] text-mute">Simpan kode ini untuk mengecek atau mengubah jadwal.</p>
         </div>
-        <Tiket className={cx('mt-7', baru && 'animate-kode')} kode={a.code} redup={!aktif} aksi={<Button look="putih" size="kecil" icon={Copy} onClick={salinKode} className="tanpa-cetak shrink-0"><span aria-live="polite">{salin || 'Salin Kode'}</span></Button>}>
+        <Berbagi nama={`tiket-${a.code}`}><div className={cx('mt-7', baru && 'animate-kode')}><Tiket kode={a.code} redup={!aktif} aksi={<Button look="putih" size="kecil" icon={Copy} onClick={salinKode} className="tanpa-cetak shrink-0"><span aria-live="polite">{salin || 'Salin Kode'}</span></Button>}>
           <KV rows={[['Pasien', a.patientName], ['Dokter', dokter(d, a.doctorId).name], ['Waktu', `${tglPanjang(a.date)}, ${rentang(a, d)}`], ['Layanan', layanan(d, a.serviceId).name], ['Tempat', tempat(d)]]} />
-        </Tiket>
+        </Tiket></div></Berbagi>
         <div className="tanpa-cetak mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           {aktif ? <Button icon={CalendarPlus} onClick={() => unduhIcs(d, a)}>Simpan ke Kalender</Button> : null}
           <ButtonLink href={`/janji-saya/${a.code}`} look="garis">Ubah atau Batalkan</ButtonLink>
